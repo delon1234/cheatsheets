@@ -1,0 +1,816 @@
+\documentclass[10pt,landscape]{article}
+\usepackage{amssymb,amsmath,amsthm,amsfonts}
+\usepackage{multicol,multirow}
+\usepackage{calc}
+\usepackage{ifthen}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[utf8]{inputenc}
+\usepackage{enumitem}
+\usepackage{listings} 
+\usepackage[landscape]{geometry}
+\usepackage[colorlinks=true,citecolor=blue,linkcolor=blue]{hyperref}
+\usepackage{fancyhdr}
+\usepackage{makecell} % Required package
+\usepackage{tabularx} % Required package
+\usepackage{amsmath}
+\usepackage{listings}
+\usepackage{minted}
+
+\newcommand{\cs}[1]{\texttt{#1}}
+\newcommand{\trap}{\textbf{Trap:}~}
+\usepackage[most]{tcolorbox}
+\usepackage{pifont}
+\newtcolorbox{keybox}[1]{enhanced,breakable,colback=yellow!7,colframe=orange!75!black,boxrule=0.5pt,arc=1pt,
+  left=1.5pt,right=1.5pt,top=1pt,bottom=1pt,boxsep=0pt,toptitle=0.5pt,bottomtitle=0.5pt,
+  fonttitle=\footnotesize\bfseries,coltitle=black,colbacktitle=orange!25,title={#1},before skip=2pt,after skip=2pt}
+\newcommand{\gf}[1]{{\setlength{\fboxsep}{1pt}\colorbox{yellow!45}{$\displaystyle #1$}}}
+\newcommand{\how}{\textcolor{blue!60!black}{\textbf{Use:}}~}
+\setlist{noitemsep,topsep=0pt,partopsep=0pt,parsep=0pt}
+\setlist[itemize,enumerate]{wide=0pt,leftmargin=\dimexpr\labelwidth + 2\labelsep\relax}
+\newlist{tight}{itemize}{1}\setlist[tight]{label=\textbullet,noitemsep,topsep=0pt,wide=0pt,leftmargin=\dimexpr\labelwidth + 2\labelsep\relax}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\lstset{
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    frame=single,
+    backgroundcolor=\color{gray!10}
+}
+
+\ifthenelse{\lengthtest { \paperwidth = 11in}}
+    { \geometry{top=.25in,left=.25in,right=.25in,bottom=.25in} }
+	{\ifthenelse{ \lengthtest{ \paperwidth = 297mm}}
+		{\geometry{top=1cm,left=1cm,right=1cm,bottom=1cm} }
+		{\geometry{top=1cm,left=1cm,right=1cm,bottom=1cm} }
+	}
+\pagestyle{empty}
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{0mm}%
+                                {-0.6ex plus -.2ex minus -.1ex}%
+                                {0.2ex}%x
+                                {\normalfont\small\bfseries}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0mm}%
+                                {-0.6ex plus -.2ex minus -.1ex}%
+                                {0.2ex}%
+                                {\normalfont\small\bfseries}}
+\renewcommand{\subsubsection}{\@startsection{subsubsection}{3}{0mm}%
+                                {-0.6ex plus -.2ex minus -.1ex}%
+                                {0.2ex}%
+                                {\normalfont\small\bfseries}}
+\makeatother
+\setcounter{secnumdepth}{0}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt plus 0.5ex}
+
+\title{CS2107-cheatsheet}
+% -----------------------------------------------------------------------
+
+\begin{document}
+
+\raggedright
+\footnotesize
+\setlength{\abovedisplayskip}{1pt}\setlength{\belowdisplayskip}{1pt}
+\setlength{\abovedisplayshortskip}{0pt}\setlength{\belowdisplayshortskip}{1pt}
+
+\begin{multicols*}{3}
+\raggedcolumns
+\setlength{\premulticols}{1pt}
+\setlength{\postmulticols}{1pt}
+\setlength{\multicolsep}{1pt}
+\setlength{\columnsep}{2pt}
+
+\subsection*{\underline{Symmetric Key Encryption}}
+\begin{itemize}[noitemsep,wide=0pt, leftmargin=\dimexpr\labelwidth + 2\labelsep\relax]
+    \item \textbf{Correctness:} For any pt: x, key: k, D$_k$(E$_k$(x)) = x.
+    \item \textbf{Security:} Given $ct$, hard to find info $(k, pt)$. ct seems random. 
+\end{itemize}
+
+\subsection*{\underline{Attack Models: Adversary's Goals, Capabilites}}
+Goals and capabilities do not necessarily relate. \\
+\textbf{Total break}: Find $k$
+\textbf{Partial break}: 1. pt / 2. Info of pt.
+Distinguishability: Given $ct$ and knowledge of $pt$ (2 possibilities), probability $> \frac{1}{2}$ to identify correct plaintext.
+\begin{itemize}[noitemsep,wide=0pt, leftmargin=\dimexpr\labelwidth + 2\labelsep\relax]
+    \item \textbf{Ciphertext only (COA):} Given multiple $ct$, may know properties of $pt$ (English)
+    \item \textbf{Known plaintext (KPA): } Given multiple pairs of $(pt, ct)$
+    \item \textbf{Chosen plaintext (CPA):} Encryption oracle - encrypt chosen $pt$ to $ct$ (same key).
+    \item \textbf{Chosen ciphertext (CCA2):} Decryption oracle - decrypt chosen $ct$ to $pt$ (same key)
+\end{itemize}
+
+\begin{itemize}[noitemsep,wide=0pt, leftmargin=\dimexpr\labelwidth + 2\labelsep\relax]
+    \item \textbf{Key Space}: Set of all possible keys
+    \item \textbf{Key space size K}: Total no of keys. $K = 2^{\text{Key Length}}$
+    \item \textbf{Key Length}: No of bits to rep key. $len = \log_2(K)$
+\end{itemize}
+\subsection*{\underline{Substitution Cipher}}
+Secure under Bruteforce: Check all possible S if $E_s(pt) = ct$ \\
+High key space: $26!$ (alphabets) / $27! \approx 2^{94}$ (Inc space)\\
+\textbf{Insecure under KPA}: Reveals substitution (full S when long $ct$) \\
+\textbf{Insecure under COA}: Freq Analysis attack (Map freq letters in ct to letters in English - non uniform)
+
+\subsection*{\underline{Permutation Cipher -- transposition cipher}}
+Group pt into blocks of $t$, rearrange using $p$. Size $t$ is kept secret.
+\[
+    \underline{p} = (p_1, p_2, p_3, \ldots, p_t)
+\]
+Shift the character at position \underline{i} to position \underline{p$_i$} \newline
+1. Weak to KPA (derive p easily). \\
+2. Easily broken via COA if the plaintext is English.
+
+- Repeated rounds of substitution, permutation or both reduces to only 1 round.
+(S..S $\equiv$ S, P..P$\equiv$ P, SP..SP $\equiv$ SP)
+\subsection*{One-Time Pad}
+$(+)$ Perfect secrecy - leaks no info of plaintext (Even with unlimited computation) $(-)$ Impractical (ct len = pt len) \\
+\textbf{Secure under KPA}: Key recovered useless (one time)
+
+\subsection*{\underline{Block cipher (AES,DES) \& Mode-of-Operations}}
+Secure Key size: AES-128, AES-256 \\
+Block size: 128 bits (for input and output) \\
+All modes parallelizable except CBC \textbf{encryption}. \\
+ECB encrypts plaintext blocks with same key. \framebox{$c_i$ = E$_k$(p$_i$)} \\
+\begin{itemize}
+    \item Same PT blocks encrypt to same CT blocks (Penguin).
+    \item Vuln: 1. IND 2. forgery (reorder ciphertext blocks)
+\end{itemize}
+
+\subsubsection*{CBC - Cipher Block Chaining}
+\framebox{$ct_i$ = E$_k(pt_i \oplus ct_{i-1})$, $c_0 = IV$}
+\framebox{$pt_i$ = Dec$_k(ct_i)\oplus ct_{i-1}$}
+\begin{itemize}[noitemsep,wide=0pt, leftmargin=\dimexpr\labelwidth + 2\labelsep\relax]
+\item \textbf{Not parallel encryption}, \textbf{parallel decryption}
+\item Reuse IV, same K $=>$ Same CT prefix = same PT prefix
+\item Malleable: Modify IV to change $p_1$. $I \oplus (IV \oplus \Delta) = p_1 \oplus \Delta$
+\item Unpredictable IV: to prevent BEAST attack
+\end{itemize}
+
+\subsubsection*{CTR - Stream Cipher}
+\framebox{$r_i = E_k(IV + i)$} \framebox{$c_i=r_i\oplus p_i$} \framebox{$p_i=r_i\oplus c_i$}\\
+- Encryption/Decryption uses encryption of counter,iv \\
+\begin{enumerate}
+    \item NO OVERLAPS - 1. initial IV, 2. across msgs
+    \item Reuse key $\Rightarrow$ fresh nonce per msg; never restart counter under same nonce
+\end{enumerate}
+
+\begin{tabularx}{\linewidth}{ l | Y | Y }
+    \hline
+    \textbf{Requirement} & \textbf{Nonce} & \textbf{Block counter} \\
+    \hline
+    Within msg & Same & Each block unique \\
+    \hline
+    Across msgs, same k & Diff/Unique & May repeat \\
+    \hline
+    Avoid & \makecell{Reusing nonce \\ for new msg} & \makecell{Repeating under \\ same nonce} \\
+    \hline
+\end{tabularx}
+
+\subsubsection*{GCM mode - Galois/Counter}
+It is an authenticated-encryption, ciphertext consists of
+an extra tag for authentication. Secure in presence of decryption oracle.
+
+\subsection*{Stream Cipher}
+\begin{itemize}[noitemsep,wide=0pt, leftmargin=\dimexpr\labelwidth + 2\labelsep\relax]
+\item Used for realtime encryption (Pregen keystream, Fast)
+\item \textbf{Malleable}: Modify ct to decrypt to related pt w/o key. \\
+As $ct = pt \oplus S$, $(ct \oplus \Delta) \oplus S=pt \oplus \Delta$ (Modified pt)\\
+To replace known $pt$ with $pt'$: $ct' = ct \oplus pt \oplus pt'$
+\item \textbf{Leaks plaintext length}: length of CT = PT
+\end{itemize}
+
+\subsubsection*{Crypto Pitfalls}
+KDF: Key strength depends on PW strength
+\begin{enumerate}[noitemsep,wide=0pt, leftmargin=\dimexpr\labelwidth + 2\labelsep\relax]
+\item Need to use IV for stream cipher (Diff S for every msg)
+\item No reuse of IVs (stream), counter/key pair(AES CTR)
+\end{enumerate}
+Reuse: If $c_1, c_2$ share same keystream (same $K$ + IV) $\rightarrow c_1 \oplus c2 = p_1 \oplus p_2$ [\textbf{Zebra B/W}] \\
+Breaks IND-CPA, semantic security (leaks other info than length).
+\begin{itemize}[noitemsep,wide=0pt, leftmargin=\dimexpr\labelwidth + 2\labelsep\relax]
+    \item No knowledge: Know correspond pt bits differ/same (XOR)
+    \item KPA: 1. Recover keystream, 2. Guess p1 $\rightarrow$ p2.
+\end{itemize}
+
+\subsection{Repeating Encryptions}
+DES insecure (small keyspace $2^{56}$). 
+Multiple rounds of encryption may not increase keyspace as expected.\\
+4DES: Avoid recomputing $k_1$: Enc/Dec Ops $2^{k} + 2^{2k}$
+
+\subsubsection*{\underline{Meet-in-the-middle Attack 2DES}}
+\textit{KPA}: Goal: Given $(m,c)$ pair, find $(k_1,k_2)$.
+\begin{itemize}
+    \item Time: $2^{k} \text{ enc} + 2{^k} \text{ dec}= 2^{k+1}$ ops
+    \item Space: Optimal 1 side ($E_{k_1},k_1) $: 2$^{k}$. Both sides 2$^{k+1}$
+\end{itemize}
+Time memory tradeoff: Perform attack for each combination of fixed s bits of $(k_1,k_2)$.
+$$ \text{Each run:} \underbrace{2^{k-s}}_{\text{encryptions}} + \underbrace{2^{k-s}}_{\text{decryptions}} =2^{k-s+1}\text{ operations}. $$
+    $$ \underbrace{2^s}_{K_1\text{ suffixes}} \cdot \underbrace{2^s}_{K_2\text{ suffixes}} =2^{2s}\text{ runs}. $$
+    \[ \begin{aligned} T_s &=2^{2s}\cdot2^{k-s+1}=2^{k+s+1} =\boxed{2^{k+1}\cdot2^s\text{ operations}.} \end{aligned} \]
+\begin{itemize}
+    \item Time: $\uparrow$ by factor $2^{s}$. $2^{k-s}$ key and entries each run \\
+    \item Space: $\downarrow$ by factor of $2^{s}$, from $2^{k}$ to $2^{k-s}$
+\end{itemize}
+
+\textbf{Kerckhoffs's Principle}: System should be secure if everything is known except secret key \\
+
+\section{Biometric}
+1. Cannot change 2. No need to rmb 3. Cannot pass 4. Error
+\begin{itemize}[noitemsep,wide=0pt, leftmargin=\dimexpr\labelwidth + 2\labelsep\relax]
+    \item \textbf{Liveness detection}: to verify if entity is live or spoofed. 
+\end{itemize}
+
+Inevitable noise in capturing biometric $\rightarrow$ error in matching.
+\[
+    FMR = \frac{number \ of \ successful \ false \ matches \ (B)}{number \ of \ attempted \ false \ matches \ (B + D)}
+\]
+\[
+    FNMR = \frac{number \ of \ rejected \ genuine \ matches \ (C)}{number \ of \ attempted \ genuine \ matches \ (A + C)}
+\]
+{\centering
+    \begin{tabular}{ |c|c|c|c| } 
+        \hline
+        & Accept & Reject\\
+        \hline
+        \multirow{2}{8em}{Genuine attempt \\ False attempt} & A & C \\ 
+        & B & D \\ 
+        \hline
+    \end{tabular}
+\par}
+\begin{itemize}[noitemsep,wide=0pt, leftmargin=\dimexpr\labelwidth + 2\labelsep\relax]
+    \item \textbf{Equal-Error Rate (EER):} FNMR = FMR
+    \item Similarity score: \textbf{lower threshold $\Rightarrow$ FMR$\uparrow$, FNMR$\downarrow$} (distance score: flips). Gym $\to$ low threshold; server room $\to$ high.
+    \item Count factor \textbf{types} (know/have/are): pw + PIN = 1 factor; pw + PIN + phone = 2FA.
+\end{itemize}
+
+\subsection*{RSA--Rivest–Shamir–Adleman}
+\begin{enumerate}[noitemsep,wide=0pt, leftmargin=\dimexpr\labelwidth + 2\labelsep\relax]
+    \item Randomly choose 2 large primes \textbf{p} and \textbf{q}, computes \textbf{n = pq}
+    \item Randomly choose encryption exponent \textbf{e} (e.g. 65537): 
+    \noindent\begin{equation*}
+        gcd(e, (p-1)(q-1)) = 1 \text{; prime for gcd, small (fast enc)}
+    \end{equation*}
+    \item Find decryption exponent \textbf{d}, where $(de)  \ mod(p-1)(q-1) = 1$
+\end{enumerate}
+Public: (n,e). Private: \textbf{$\phi(n) = (p-1)(q-1)$}, p, q, d. \\
+Finding p,q (roots) from $\phi(n)$: $x^2-\bigl(n-\varphi(n)+1\bigr)x+n=0.$
+$\text{Encryption: }c = m^e \mod n, \text{Decryption: }m = c^d \mod n$
+
+\begin{itemize}[noitemsep,wide=0pt, leftmargin=\dimexpr\labelwidth + 2\labelsep\relax]
+    \item Encryption of plaintexts at different times give the same ciphertexts. IV/Padding needed to make textbook RSA secure.
+\end{itemize}
+\underline{SECURITY OF RSA (Recommended key size 2048 bits)}\\
+- Getting RSA private key from public key is as hard as factorizing n\\
+- Unknown if problem of getting plaintext from ciphertext $\approx$ factorization
+\subsubsection{Issues of PKC}
+\begin{itemize}[noitemsep,wide=0pt, leftmargin=\dimexpr\labelwidth + 2\labelsep\relax]
+    \item \textbf{Slow}: RSA is significantly slower than AES (10,000x slower)
+    \item \textbf{Weak for same key length}: AES-128 = 3072-bit RSA
+    \item Vulnerable to quantum
+\end{itemize}
+
+\subsection*{Cryptographic Hash}
+Function that takes in an arbitrarily long message as input and outputs a fixed size \textbf{digest}.
+\begin{itemize}
+\item Assumes hash is sent over secure channel (Insecure: MITM)
+\item Proves \textbf{INTEGRITY} not AUTHENTICITY (no secret)
+\end{itemize}
+
+\textbf{Security Requirements (each must be hard):}
+\begin{itemize}[noitemsep,wide=0pt, leftmargin=\dimexpr\labelwidth + 2\labelsep\relax]
+    \item Collision-resistant: Find any m$_1$ $\ne$ m$_2$, h(m$_1$) = h(m$_2$)
+    \item Second-preimage resistant: Given m$_1$, find m$_1$ $\ne$ m$_2$ where h(m$_1$) = h(m$_2$).
+    \item Preimage/One-way: Given d, find m such that $h(m) = d$.
+\end{itemize}
+
+\subsection*{\underline{Data-Origin Authenticity}}
+- Achieved via MAC / Signature. \\
+- Does not encrypt pt (NO confidentiality) \\
+- Nonce used to prevent replay attack of previous $MAC(k,n)$ \\
+\textbf{Security Requirements:} Difficult to forge MAC w/o key.
+Given valid $(m_i,t_i)$, hard to forge valid $(m',t')$, where $m' \neq m_i$
+\textbf{Benefits of Signature over MAC}\\
+1. Key distribution 2. \textbf{Non-repudiation} (Shared vs priv).
+\underline{CBC-MAC:} AES CBC (IV=0, MAC last ct)
+
+\begin{keybox}{Who can create it? \& forging MACs}
+\scriptsize
+\textbf{Hash}: anyone (needs authentic channel for digest). \textbf{MAC}: every key holder $\Rightarrow$ no non-repudiation. \textbf{Signature}: only signer, anyone verifies. Valid MAC $\neq$ fresh: put nonce/seq \emph{inside} tag.\\
+\how forgery in 4 lines: \textbf{Observed} $(m,t,IV)$ $\to$ \textbf{Chosen} new fields as formula $\to$ \textbf{Check}: substitute into verifier, secret input/keystream cancels $\to$ \textbf{Repair}.
+\begin{tight}
+\item CBC-MAC, random IV sent: \gf{IV'=IV\oplus M_1\oplus M_2}, same $t$. Fix: fixed IV / CMAC / HMAC.
+\item ``MAC'' $=$ CTR-Enc$(H(m))=(v,z)$: \gf{z'=z\oplus H(m)\oplus H(m')}, keep $v$.
+\item CTR change known field $f\to f'$: \gf{c'=c\oplus(f\oplus f')} there, 0 elsewhere (\$1000$\to$\$9999: mask \texttt{08 09 09 09}).
+\item CBC: $IV\oplus\Delta \Rightarrow x_1\oplus\Delta$ only. CTR counter reused: $S=c_1\oplus x_1$ $\Rightarrow$ \textbf{all} blocks.
+\item Field outside the tag (e.g.\ \texttt{role}) $\Rightarrow$ just change it. Token $(m,H(m))$ $\Rightarrow$ compute own.
+\end{tight}
+\textbf{AE}: GCM/CCM or \textbf{Encrypt-then-MAC}: one tag, \textbf{separate key}, over $IV\Vert ct\Vert$len, verify \textbf{before} decrypt. Audit: what does tag cover? what changes w/o tag (IV, order, truncation)? deterministic tag on pt leaks equal blocks? MtE must decrypt first; E\&M leaks equal msgs. Locate bad block: per-block $\text{HMAC}_k(i\Vert b_i)$.
+\end{keybox}
+
+\subsubsection*{Signature - Asym Key}
+Hash and sign, hash and verify (decrypt(sig) == h(m)):
+\begin{itemize}[noitemsep,wide=0pt, leftmargin=\dimexpr\labelwidth + 2\labelsep\relax]
+\item signing is expensive
+\item Requires (collision resistant) hash else \textbf{enables forgery}\\
+$h(m_1) = h(m_2) \rightarrow Sign(h, priv)$ equal. \\
+\end{itemize}
+
+\begin{keybox}{Probability: pick the MODEL, then one formula}
+\scriptsize
+Lecture: \gf{Pr[\text{collision}] \approx 1-e^{-M^2/2T}}, $M>1.17\sqrt T \Rightarrow Pr>0.5$; two pool \gf{Pr[S\cap T\neq\emptyset] > 1-2.7^{-km/N}}. All are one shape: \gf{P(\ge 1\text{ success}) \approx 1-e^{-\lambda}}, $\lambda$ = expected no.\ of successes.\\[1pt]
+\setlength{\tabcolsep}{2pt}
+\begin{tabularx}{\linewidth}{|Y|c|c|}\hline
+\textbf{What can match?} & $\boldsymbol\lambda=$ & \textbf{Tries} (solve for it) \\\hline
+\textbf{Any pair} of $M$ msgs tagged from $\{1..T\}$ (birthday: IV repeat, hash collision) & $\frac{M^2}{2T}$ & \gf{M=\sqrt{2T\lambda}} \\\hline
+\textbf{Fixed targets}: $k$ targets/valid values in $N$, $t$ tries (ASLR, key/pw guess, valid ciphertext) & $\frac{tk}{N}$ & \gf{t=\frac{\lambda N}{k}} \\\hline
+\textbf{Two pools}: $|S|{=}k$ fixed, $m$ draws $T$ from $N$ (DNS) & $\frac{km}{N}$ & $m=\frac{\lambda N}{k}$ \\\hline
+\end{tabularx}\\[2pt]
+\textbf{Tries needed for a given $P$ (inverse), 3 steps:}\\
+\textbf{\ding{172} Sub $P$, get $\lambda$:} $1-e^{-\lambda}=P \Rightarrow e^{-\lambda}=1-P \Rightarrow$ \gf{\lambda=-\ln(1-P)}. Lookup:\\
+\hspace*{4pt}$P$: .1$\to$.11 \;.25$\to$.29 \;\textbf{.4$\to$.51} \;\textbf{.5$\to$.69} \;.63$\to$1 \;.75$\to$1.39 \;.86$\to$2 \;.9$\to$2.3 \;.95$\to$3 \;.99$\to$4.6\\
+\textbf{\ding{173} Set model's $\lambda$ = that value, solve for tries} (last column): $\frac{M^2}{2T}=\lambda \Rightarrow M=\sqrt{2T\lambda}$; \;$\frac{tk}{N}=\lambda \Rightarrow t=\frac{\lambda N}{k}$.\\
+\textbf{\ding{174} Answer:} round up / smallest option $\ge$ it. Check: plug option back in, its $\lambda \ge$ step-\ding{172} value. If $k/N$ not tiny, exact: $t>\frac{\ln(1-P)}{\ln(1-k/N)}$.\\
+\textbf{Forward} (have tries, want $P$): compute $\lambda$, then $P=1-e^{-\lambda}$: $\lambda$=1/16$\to$6\%, 1/8$\to$12\%, 1/2$\to$39\%, 1$\to$63\%, 2$\to$86\%, 4$\to$98\%.\\
+Birthday: $P$=.5 $\Rightarrow 1.17\sqrt T$; $P$=.4 $\Rightarrow 1.01\sqrt T$; $M=\sqrt T \Rightarrow$ \textbf{39\%} (not 50\%). $M\times2 \Rightarrow \lambda\times4$.
+Targets: \textbf{no $\sqrt{\ }$}; $t=N/k \Rightarrow 63\%$; $t\times 2\Rightarrow\lambda\times 2$.\\
+\how Pick the model: attacker chooses \emph{both} items $\to$ birthday; must hit a value fixed in advance $\to$ targets. $N=2^{\text{bits}}$, $k$ = \#\emph{distinct} targets.\\[1pt]
+\textbf{Worked} (\ding{172}\,$\to$\,\ding{173}\,$\to$\,\ding{174})\\
+\textbf{ASLR (S1-25 Q10)}, $2^{10}$ targets in $2^{32}$, $P>.4$: \ding{172} $\lambda=.51$ \ding{173} $t=\frac{.51\cdot2^{32}}{2^{10}}=.51\cdot2^{22}\approx2^{21}$ \ding{174} smallest option $\ge2^{21}$: \textbf{$2^{23}$} ($\lambda=2^{23}/2^{22}=2 \to 86\%$; $2^{18}$: $\lambda$=1/16 $\to$ 6\% $\times$). \trap $2^{10}$ (= $k$) or $2^{16}$ ($\sqrt{\ }$).\\
+\textbf{56-bit IV}, $P=.4$: \ding{172} $\lambda=.51$ \ding{173} $M=\sqrt{2\cdot2^{56}\cdot.51}=1.01\cdot2^{28}$ \ding{174} $2^{28}$.\\
+\textbf{DNS}: 128 outstanding 16-bit QIDs, $P>.5$: \ding{172} $\lambda=.69$ \ding{173} $t=\frac{.69\cdot2^{16}}{128}=.69\cdot512$ \ding{174} \textbf{355} (lecture's $2.7$ bound $\to$ 358).\\
+\textbf{IoT}: $2^{100}$ valid of $2^{128}$, $P>.5$: \ding{172} $\lambda=.69$ \ding{173} $t=.69\cdot2^{28}\approx2^{27.5}$ \ding{174} smallest offered: $2^{30}$. Cipher/mode irrelevant.
+\end{keybox}
+
+\begin{keybox}{Hash attack cost ($n$-bit digest) \& constructions}
+\scriptsize
+{\setlength{\tabcolsep}{2pt}\begin{tabularx}{\linewidth}{|Y|c|}\hline
+\textbf{Collision}: attacker picks both, ``find any two'' & \gf{2^{n/2}} \\\hline
+\textbf{2nd preimage}: given $m$, ``replace this doc'' & \gf{2^{n}} \\\hline
+\textbf{Preimage}: given $d$, ``recover input'' & \gf{2^{n}} \\\hline
+\end{tabularx}}
+\begin{tight}
+\item \how compare cost with the paper's \textbf{feasible line} (25/26: $2^{100}$; 24/25: $2^{64}$). 140-bit digest $\to 2^{70}$ collision $\to$ broken.
+\item Match a $k$-bit key's strength $\Rightarrow$ digest $2k$ bits (256-bit key $\to$ 512). Preimage exponent is \emph{not} halved.
+\item Folded / truncated / XOR-ed hash: security = \textbf{output} length only. Input from $2^{16}$ pws $\Rightarrow$ enumerate $2^{16}$, not $2^n$.
+\item \trap ``preimage-hard $\Rightarrow$ CR'' \,$\times$; ``pseudorandom/XOR of PR $\Rightarrow$ CR'' $\times$; ``collisions exist $\Rightarrow$ not CR'' $\times$ (CR = hard to \emph{find}).
+\item \textbf{Hidden suffix}: unknown bits = total $-$ revealed ($x_1$ 160 bits, 128 public $\Rightarrow 2^{32}$ guesses of $H(v\Vert r)$). Not $2^{80}$, not seed.
+\item \textbf{Construct collision}: fix $y'\neq y$, solve for $x'$ via $a\oplus b\oplus b=a$, $F^{-1}(k,F(k,p))=p$; verify by substitution. $H(x\Vert y)=F(y,x\oplus y)\oplus y \Rightarrow$ \gf{x'=F^{-1}(y',h\oplus y')\oplus y'}. $H(x)=S(x)\oplus S(\bar x) \Rightarrow x'=\bar x$.
+\item \textbf{Chain} $h_i=H(h_{i-1}\Vert b_i)$, trusted $h_n$: mismatch $\Rightarrow$ \emph{something} changed, \textbf{can't locate} which; match $\Rightarrow$ all intact (else collision). Range $i..j$: trusted $h_{i-1}, h_j$.
+\item \textbf{Merkle}: trusted root; proof = sibling hashes on path ($\log n$); update changes leaf$\to$root only, $O(\log n)$.
+\end{tight}
+\end{keybox}
+
+\subsubsection*{\underline{Public Key Encryption}}
+\textbf{1. Confidentiality}: Encrypt(Recv pub), Decrypt (recv priv)\\
+\textbf{2. Authenticity}: Sign (sender priv), Verify (sender pub) \\
+\textbf{Dual role of RSA Keys}: Priv/pub can be swapped for enc/dec. \\
+Typical roles of keys: Priv: Decrypt/Sign, Pub: Enc/Verify \\
+RSA Signature: \underline{Sign $s = h(m)^d \bmod n$ (priv), Verify $s^e \bmod n \stackrel{?}{=} h(m)$ (pub)}
+
+\textbf{Security Need}: Given $pub, ct$ (not $priv$), hard to find $pt$
+
+\section*{\underline{Public Key Infrastructure}}
+
+\textbf{Advantages of Public Key Encryption}
+
+\begin{tabularx}{\linewidth}{ p{1.5cm} | Y | Y }
+    \hline
+     & Public Key & Symmetric Key\\
+     \hline
+     Channel & Secure Broadcast (Authenticity/Integrity) & Pairwise secure (Confidentiality, authenticity) \\
+     \hline
+     Keys & Each entity (pub,priv) = 2n total & Pairwise: $n(n-1)/2$\\
+      \hline
+      Knowledge of entity & Not needed & Interact to establish key
+\end{tabularx}
+
+\subsubsection*{What is a Certificate?}
+A \textbf{certificate} is a digital document that contains \underline{at least} the following 4 items:
+\begin{enumerate}[noitemsep,wide=0pt, leftmargin=\dimexpr\labelwidth + 2\labelsep\relax]
+    \item Subject Name (e.g. \textit{alice@yahoo.com} or \textit{*.bbc.com})
+    \item Subject Public Key: public key of owner
+    \item Validity Period: Not Before, Not After
+    \item Cert Signature computed from CA's (issuer) priv key.
+\end{enumerate}
+
+\textbf{Revocation}:
+1. Certificate Revocation List (CRL): CA periodically signs and publishes a revocation list - updates local cache
+2. Online Certificate Status Protocol (OCSP): Online validation
+
+\subsection*{Limitations/Attacks on PKI}
+\textbf{Typosquatting}: Register similar domain "nus.edv.sg". \\
+\textbf{Sub-domain}: Reg subdomain; (nus.edu.sg.subdomain.com) \\
+
+\subsubsection{Unilateral Auth: Challenge-response/PKC}
+\textbf{Threat Model}: Sniff, modify, MITM during auth;\\
+\textbf{Security}: Unable to forge a valid MAC/Signature w/o shared secret/P's priv key for unseen nonce (and unlikely for repeat challenge for replay atk).
+\begin{enumerate}[noitemsep,wide=0pt, leftmargin=\dimexpr\labelwidth + 2\labelsep\relax]
+    \item P sends V hello msg
+    \item (Challenge) Verifier sends random nonce r to Prover.
+    \item (Response) \textbf{P} sends \textit{\textbf{t}} = mac$_k$(\textit{\textbf{r}})/$Sign_{Ppriv}(r)$ + P's certificate
+    \item V verifies P's certificate (P's identity).
+    \item V $Verify(r, Sign_{Ppriv}(r), P_{public})$ - If valid, accept
+\end{enumerate}
+
+\subsection*{Key-exchange - ONLY Sniff, STEAL k - CONFI}
+Establish common key for protection of subsequent comms.
+Unable to sniff session key - protected by priv key.
+
+\subsubsection{PKC-based Key-exchange (Unauth + Auth)}
+\begin{enumerate}[noitemsep,wide=0pt, leftmargin=\dimexpr\labelwidth + 2\labelsep\relax]
+    \item Alice generates pair $k_e, k_d$ (Unauth)
+    \item Alice sends public key \textbf{k$_e$} / cert (Auth) to Bob
+    \item Bob verifies cert (Auth)
+    \item Bob randomly choose k, sends $c = Enc(k_e, k)$ to Alice.
+    \item Alice decrypts using priv key $k_d$ to get k.
+\end{enumerate}
+
+\subsection{Authenticated Key-exchange}
+\textbf{Threat Model}: Sniff, modify, MITM during auth;
+\begin{itemize}[noitemsep,wide=0pt, leftmargin=\dimexpr\labelwidth + 2\labelsep\relax]
+\item 1. Shift from unilateral authentication: Protect subsequent comms after auth \\
+\item 2. Auth for key exchange?: \textbf{Prevent MITM} (Sign k).
+    \item Before the protocol:
+    \begin{enumerate}[noitemsep,wide=0pt, leftmargin=\dimexpr\labelwidth + 2\labelsep\relax]
+        \item Alice has a pair of public, private key (A$_{public}$ , A$_{private}$ ).
+        \item Bob has a pair of public, private key (B$_{public}$ , B$_{private}$ ).
+        \item Alice knows Bob public key vice versa (Long term key).
+    \end{enumerate}
+    \item They carry out Authenticated key exchange protocol (e.g. STS). If an entity is not
+    authentic, the other will halt. 
+    \item After: Protect all comms (encrypt + mac) with session key k.
+    \item Security Requirement:
+    \begin{itemize}[noitemsep,wide=0pt, leftmargin=\dimexpr\labelwidth + 2\labelsep\relax]
+        \item (Authenticity) Alice is assured that she is communicating with an entity who
+        knows B$_{private}$.
+        \item (Authenticity) Bob is assured that he is communicating with an entity who knows
+        Aprivate.
+        \item (Confidentiality) Attacker unable to get the session key
+    \end{itemize}
+\end{itemize}
+\textbf{Forward secrecy}: Cannot recover session key from recorded key exchanges after compromise of long term private key. \\
+- PKC no forward secrecy: Encrypts k with Bob's pub key. \\ 
+
+\subsection{Station-to-Station protocol}
+n-party group STS: $2(n-1)$ messages\\
+DH Key Exchange (same, w/o cert, signature). Both Alice and Bob agreed on two public parameters, a generator \textit{g} and a large (e.g. 1000 bits) prime \textit{p}. 
+\begin{enumerate}[noitemsep,wide=0pt, leftmargin=\dimexpr\labelwidth + 2\labelsep\relax]
+    \item Alice randomly choose a, send $x= g^a \mod p $ to Bob
+    \item Bob choose b, send $y=g^b \mod p, Sign(y) = sig $, cert.
+    \item Alice verify cert, sig, (Auth), compute $k = y^a \mod p$ 
+    \item Bob compute $k = x^b \mod p$
+\end{enumerate}
+\begin{itemize}[noitemsep,wide=0pt, leftmargin=\dimexpr\labelwidth + 2\labelsep\relax]
+    \item \textbf{Auth seq nos(NONCE)} detect \textbf{replay, reordering, deletion} within session. End marker detects truncation.
+    \item (Password) Password-Authenticated Key agreement” (PAKE) - secure against offline dictionary atk (usually low entropy)
+\end{itemize}
+
+\subsection{Renegotiation Attack}
+\begin{enumerate}[noitemsep,wide=0pt, leftmargin=\dimexpr\labelwidth + 2\labelsep\relax]
+\item Enables atk prefix $||$ victim req (Alter HTTP Query params + victim's cookies). (Integrity violated)
+\item Atker cannot read client req / server reply
+\end{enumerate}
+\includegraphics*[width=8.5cm, height=4.5cm]{images/tls_renegotiation_8p5x4p5.png}
+
+
+\section*{Network Security}
+\includegraphics[width=\linewidth]{diagrams/png/layer_protection.png}
+
+\subsection{VPN}
+\includegraphics[width=\linewidth]{diagrams/png/vpn_tunnel.png}
+\begin{itemize}[noitemsep,wide=0pt, leftmargin=\dimexpr\labelwidth + 2\labelsep\relax]
+  \item If DNS outside, DNS Spoofing + Leak Domain
+\end{itemize}
+
+\subsection{Network level MITM}
+\begin{itemize}[noitemsep,wide=0pt, leftmargin=\dimexpr\labelwidth + 2\labelsep\relax]
+  \item A protocol protecting layer $k$ protects information generated at layer $k$ \textbf{and above}; information generated below $k$ stays visible.
+\item \textbf{TLS does NOT hide the domain}: 1. \textbf{DNS query} sent in plaintext \emph{before} TLS starts (separate UDP/53, fix: DoH/DoT). 2. \textbf{SNI} in ClientHello is plaintext, since the server needs it to choose a cert before keys exist
+\end{itemize}
+\begin{tabularx}{\linewidth}{ p{1.6cm} | Y | Y }
+    \hline
+    Position & HTTP & HTTPS \\
+    \hline
+    ARP Poison & HTTP content (ALL) & IP, DNS, Domain \\
+    \hline
+    DNS Spoofing & Phishing Site & Warning (Mismatch cert)\\
+    \hline
+\end{tabularx}
+
+\subsection{Wi-Fi}
+\begin{itemize}[noitemsep,wide=0pt, leftmargin=\dimexpr\labelwidth + 2\labelsep\relax]
+  \item \textbf{Open}: no link encryption $\Rightarrow$ anyone in range sniffs everything (L2+)
+  \item \textbf{WPA2-Personal}: 1. Outsider captures handshake $\Rightarrow$ offline dictionary atk on PSK. 2. Insider w/ PSK + victim's handshake derives her session key $\Rightarrow$ decrypts (no FS).
+  \item \textbf{WPA2-Enterprise}: unilateral TLS to auth server (server cert, user pw inside tunnel) $\Rightarrow$ per-user key. \textbf{Peers cannot decrypt each other; TLS secrets never sent over air.}
+  \item \textbf{WPA3-SAE} = PAKE $\Rightarrow$ no offline dictionary atk + FS. Knowing pw $\neq$ decrypting others.
+  \item \textbf{All WPA} only protect client$\leftrightarrow$ \textbf{Only can see Layer 2, above is enc+auth}: MACs + frame size/timing still visible, AP sees plaintext, \textbf{insiders can still ARP-poison}.
+\end{itemize}
+
+\subsection{Café scenarios (Alice $\to$ site, HTTP)}
+{\scriptsize\setlength{\tabcolsep}{1.5pt}\renewcommand{\arraystretch}{0.95}%
+\begin{tabularx}{\linewidth}{|Y|c|c|c|c|c|}
+\hline
+\textbf{Observer} & \textbf{Dom} & \textbf{IP} & \textbf{Body} & \textbf{ARP} & \textbf{DNS} \\ \hline
+Outsider, WPA2/3, strong pw & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ \\ \hline
+Open Wi-Fi sniffer & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\ \hline
+WPA2 insider, PSK + handshake & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\ \hline
+Insider, can't decrypt (WPA3/Ent) & $\times$ & $\times$ & $\times$ & -- & -- \\ \hline
+\quad + ARP poisoning & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\ \hline
+\quad + Alice detects ARP & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ \\ \hline
+Café AP / owner / evil twin & \checkmark & \checkmark & \checkmark & n/a & \checkmark \\ \hline
+Upstream router & \checkmark & \checkmark & \checkmark & n/a & \checkmark \\ \hline
+\quad + VPN, DNS in tunnel & $\times$ & GW & $\times$ & \checkmark$^*$ & $\times$ \\ \hline
+\quad + VPN, DNS leaks & \checkmark & GW$^\dagger$ & $\times$ & \checkmark$^*$ & \checkmark \\ \hline
+VPN provider & \checkmark & \checkmark & \checkmark & n/a & \checkmark \\ \hline
+\end{tabularx}}\\[1pt]
+GW = only VPN gateway IP. $^*$LAN ARP still visible, yields only tunnel. $^\dagger$dest IP inferable from leaked DNS reply.
+HTTPS: Body $\times$ in \emph{every} row (Dom still leaks via DNS/SNI).
+Weak WPA2 pw: outsider $\to$ offline dict $\to$ row 3 (WPA3 immune).
+
+\subsubsection{HTTPS MITM}
+\begin{enumerate}[noitemsep,wide=0pt, leftmargin=\dimexpr\labelwidth + 2\labelsep\relax]
+\item install attacker root CA $R$ on device + forge site cert (attacker's pub key, signed with $R_{priv}$) to decrypt, reencrypt.
+\item install of software on device to transmit session key (Monitor)
+\end{enumerate}
+
+\subsubsection*{DNS Spoofing: Attack scenario}
+\begin{itemize}[noitemsep,wide=0pt, leftmargin=\dimexpr\labelwidth + 2\labelsep\relax]
+    \item DNS over UDP: Unauthenticated, plaintext. Client accepts first reply with matching 16-bit QID (+src port)
+    \item \textbf{Get QID}: 1.Predictable QID, 2.Sniffing (WPA2 crack), 3. ARP Poison
+    \item Off-path attacker must guess $2^{16}$ QIDs ($\approx$ $2^{32}$ with random source port).
+    \item Requirements: 1.(Optional) Sniffing 2. Inject spoofed data; 3. Attacker cannot remove/modify data sent by Alice
+\end{itemize}
+\begin{itemize}[noitemsep,wide=0pt, leftmargin=\dimexpr\labelwidth + 2\labelsep\relax]
+  \item Defences: \textbf{DNSSEC} = digital signatures on DNS data $\Rightarrow$ \textbf{integrity} (not confidentiality). \textbf{DoH} = DNS inside HTTPS (port 443). \textbf{DoT} = DNS over TLS (port 853). DoH/DoT give confidentiality + integrity to the resolver. Also: random QID + source port.
+\end{itemize}
+
+\subsubsection*{ARP Poisoning attack}
+\begin{itemize}[noitemsep,wide=0pt, leftmargin=\dimexpr\labelwidth + 2\labelsep\relax]
+\item Vuln: Accepts unauthenticated ARP Replies;
+    \begin{enumerate}[noitemsep,wide=0pt, leftmargin=\dimexpr\labelwidth + 2\labelsep\relax]
+        \item Atker sends unsolicited ARP Reply (SrcMAC=Atk MAC, DstMac=T SrcIP=Gateway DstIP=T)
+    \end{enumerate}
+\end{itemize}
+
+\subsection*{Denial of Service Attack}
+\begin{itemize}[noitemsep,wide=0pt, leftmargin=\dimexpr\labelwidth + 2\labelsep\relax]
+    \item Prevents authorized access to resources. Most flood with overwhelming requests.
+    \item One atker (low rate) $=>$ Use DDoS (Many)
+\end{itemize}
+
+\begin{tabularx}{\linewidth}{ p{2cm} | X }
+\hline
+\textbf{Type} & \textbf{How it exhausts the victim} \\ \hline
+Reflection & Spoofed src IP = victim; intermediate nodes send their replies to the victim. Indirect $\Rightarrow$ hard to trace \\ \hline
+Amplification & Reflection where reply $\gg$ request (DNS, NTP, memcached over UDP) \\ \hline
+Smurf (old) & ICMP echo to a \textbf{broadcast} address, src = victim; every host replies. Routers now don't forward directed broadcasts \\ \hline
+SYN flood & Half-open TCP connections fill the server's backlog (state exhaustion) \\ \hline
+DoS on DNS & Take down the DNS server instead of the web server $\Rightarrow$ site unreachable \\ \hline
+\end{tabularx}
+
+\subsection{IPSec}
+Encrypts and authenticates above IP layer.
+
+\subsection*{Firewall}
+\begin{itemize}[noitemsep,wide=0pt, leftmargin=\dimexpr\labelwidth + 2\labelsep\relax]
+    \item Ingress / egress filtering (Enter/Leave); 
+    \item \textbf{Preferred: Whitelist} (default deny all) vs blacklist
+\end{itemize}
+
+Types: 1. packet filter (TCP/IP headers on router/gateway/host), 2. stateful inspection (tracks connections), 3. application proxy.
+\setlength{\multicolsep}{0pt}\begin{multicols}{2}
+    \noindent
+    \begin{itemize}[noitemsep,wide=0pt, leftmargin=\dimexpr\labelwidth + 2\labelsep\relax]
+        \item Allow packet to pass
+        \item Drop packet
+        \item Reject the packet (drop + inform sender)
+        \item Log info
+        \item Notify system admin
+        \item Modify packet (advanced devices)
+    \end{itemize}
+\end{multicols}
+
+\subsection*{Intrusion Detection System}
+\begin{itemize}[noitemsep,wide=0pt, leftmargin=\dimexpr\labelwidth + 2\labelsep\relax]
+    \item \textbf{Attack signature Detection:} Detect specific atk signatures
+    \item \textbf{Anomaly Detection:} Detect abnormal patterns. For e.g. a sudden surge of
+    packets with certain port number.
+    \item \textbf{Behavior-based IDS:} Anomaly detection on human behavior.
+\end{itemize}
+
+\section*{\underline{Access Control}}
+We want to restrict \textbf{operations} on \textbf{objects} by \textbf{subjects}. Access control provides security perimeter which in
+turn facilitates segregation of accesses. Such segregation confines and localize damage caused by attacks.
+
+\subsection*{Terminologies}
+A \textit{principal} (or subject) wants to access an object with some operation. The
+\textit{reference monitor} either grants or denies the access. Principal $\rightarrow$ Do operation $\rightarrow$ Reference Monitor $\rightarrow$ Object
+\begin{itemize}[noitemsep,wide=0pt, leftmargin=\dimexpr\labelwidth + 2\labelsep\relax]
+    \item \textbf{Principals vs Subjects:} Principals are human users, Subjects are entities in system operating on behalf of principals.
+    \item Accesses to objects can be:
+    \begin{itemize}[noitemsep,wide=0pt, leftmargin=\dimexpr\labelwidth + 2\labelsep\relax]
+        \item \textbf{Observe:} \textit{read the file}
+        \item \textbf{Alter:} Writing/Deleting or changing file properties
+        \item \textbf{Action:} Executing a program
+    \end{itemize}
+    \item \textbf{Owner:} Who decides access rights to object?
+    \begin{itemize}[noitemsep,wide=0pt, leftmargin=\dimexpr\labelwidth + 2\labelsep\relax]
+        \item \textbf{Discretionary AC:} Owner object decides the rights.
+        \item \textbf{Mandatory AC:} System-wide policy decides, strict rules everyone follows.
+    \end{itemize}
+\end{itemize}
+
+\textbf{Access Control Matrix} - Table of rights (user x objects) \\
+\textbf{ACL} Each object/file has a list of (user/subject, rights) \\
+\textbf{Capabilities} Each subject has a list of capabilities (access rights to an object).\\
+
+For ACL, it is difficult to obtain the list of objects a particular subject has access to.
+Conversely, for capabilities, it is difficult to get the list of subjects who have access to
+a particular object.
+
+\subsection*{Intermediate Control}
+Not practical to specify access control matrix. Define the access rights on the group. \\ 
+For each object, owner specify rights for \verb|owner|, \verb|group|, \verb|world|
+\textbf{Role-based access control}: Group and define rights via role
+
+\textbf{Privileges}: Higher priv (lower num) access lower priv (higher num); Read/write objects at same/lower priv.
+
+\subsubsection*{Bell-LaPadula Model || data confidentiality}
+\includegraphics[width=\linewidth]{diagrams/png/blp_vs_biba.png}
+
+\subsubsection*{Biba Mode || process integrity}
+\begin{itemize}[noitemsep,wide=0pt, leftmargin=\dimexpr\labelwidth + 2\labelsep\relax]
+  \item Method: (1) map subjects/objects to HIGH/LOW (2) \textbf{same level always OK}; (3) BLP allows read$\downarrow$ write$\uparrow$, Biba allows read$\uparrow$ write$\downarrow$.
+    \item \textbf{No write up:} Prevent a malicious subject from poisoning upper level data
+    \item \textbf{No read down:} Prevents a subject from reading data poisoned by lower level subjects to write to same lvl.
+    \item If both Biba and Bell-LaPadula, read/write to objects in the \textbf{same level} (not practical).
+\end{itemize} 
+
+\subsection{Secure programming}
+\includegraphics[width=\linewidth]{diagrams/png/stack_frame.png}
+\begin{itemize}
+  \item Buffer overflow doesn't always crash and isn't stack-only; it can overwrite data and hijack execution.
+\end{itemize}
+\subsection{Unsafe functions}
+{\setlength{\tabcolsep}{2pt}%
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash\hsize=1.1\hsize}X|>{\raggedright\arraybackslash\hsize=0.75\hsize}X|>{\raggedright\arraybackslash\hsize=1.15\hsize}X|}
+\hline
+\textbf{Unsafe} & \textbf{Why} & \textbf{Safe pattern} \\ \hline
+\cs{gets(b)} & no length & \cs{fgets(b, sizeof b,} \cs{stdin)} \\ \hline
+\cs{strcpy}, \cs{strcat} & copies until src's \cs{\textbackslash 0} & \cs{strncpy(b,s,n-1);} \cs{b[n-1]=0;} \\ \hline
+\cs{scanf("\%s",b)} & unbounded & \cs{scanf("\%127s",b)} \\ \hline
+\end{tabularx}\par\nointerlineskip
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash\hsize=1.1\hsize}X|>{\raggedright\arraybackslash\hsize=0.75\hsize}X|>{\raggedright\arraybackslash\hsize=1.15\hsize}X|}
+\hline
+\cs{printf(buf)} & user text = format & \cs{printf("\%s",buf)} \\ \hline
+\cs{strncpy(b,s,} \cs{strlen(s))} & bound = source length & bound by \textbf{dest} size \\ \hline
+\end{tabularx}
+
+Bytes written ($L$ = \cs{strlen(src)}, $S$ = \cs{sizeof dst})
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash\hsize=1.4\hsize}X|>{\raggedright\arraybackslash\hsize=0.9\hsize}X|>{\raggedright\arraybackslash\hsize=0.7\hsize}X|}
+\hline
+\textbf{Call} & \textbf{Writes} & \textbf{NUL?} \\ \hline
+\cs{strcpy(d,s)} & $L+1$; fits iff $L \le S-1$ & always \\ \hline
+\cs{strcat(d,s)} & $L+1$ at \cs{strlen(d)} & always \\ \hline
+\cs{strncpy(d,s,n)} & \textbf{exactly $n$}, 0-pads & \textbf{only if $L<n$} \\ \hline
+\cs{strncpy(d,s,strlen(s))} & $L$ & \textbf{never} \\ \hline
+\cs{strncat(d,s,n)} bound: \cs{strlen(d)+n+1} $\le S$ & $\le n$ chars + NUL & always \\ \hline
+\cs{gets(d)} & whole line, no limit & always \\ \hline
+\cs{scanf("\%Ns",d)} & $\le N$ chars + NUL & needs $S \ge N+1$ \\ \hline
+\cs{fgets(d,n,f)} & $\le n-1$ + NUL & keeps \cs{\textbackslash n} \\ \hline
+\cs{snprintf(d,n,...)} & $\le n-1$ + NUL & always \\ \hline
+\cs{memcpy(d,s,n)} & exactly $n$ & not its job \\ \hline
+\end{tabularx}
+
+}%
+\begin{itemize}[noitemsep,wide=0pt, leftmargin=\dimexpr\labelwidth + 2\labelsep\relax]
+  \item \cs{strlen} excludes the NUL and returns unsigned \cs{size\_t}. \cs{printf("\%s")}, \cs{strlen} read until the first NUL.
+  
+\end{itemize}
+
+
+\subsection{Format string, representation, TOCTTOU}
+\begin{itemize}[noitemsep,wide=0pt, leftmargin=\dimexpr\labelwidth + 2\labelsep\relax]
+  \item \cs{printf(buf)}: \cs{\%x}/\cs{\%p} pop and print stack values; \cs{\%s} reads memory at a stack value.
+  \item \cs{\%n} \textbf{writes the number of characters printed so far to the address taken from the stack}. 
+  \item Null-terminated vs length-prefixed strings parsed differently $\Rightarrow$ null-byte certificate attack. Canonicalise (\cs{../}, \cs{\%2e}) before checking.
+  \item TOCTTOU: Change in state between time of check and time of action done based on check. Check \cs{/tmp/user\_log} is a regular file $\to$ attacker swaps in a link to \cs{/etc/passwd} $\to$ truncate. Race condition: check and use not atomic. 
+\end{itemize}
+\subsection{Defences}
+\begin{itemize}[noitemsep,wide=0pt, leftmargin=\dimexpr\labelwidth + 2\labelsep\relax]
+  \item Bounds check \textbf{prevents} the write --- the only real fix.
+  \item Canary: detects a contiguous overwrite at function return. Worse performance, only detects stack-based buffer overflow. 
+  \textbf{Compile-time}: to disable, recompile with a gcc flag
+  \item NX / DEP: stack not executable; bypass via return-to-libc.
+  \item ASLR (OS): randomises addresses; mitigates \textbf{stack smashing}.
+  \item Also: safe libraries, memory-safe languages, fuzzing, static analysis, code review, least privilege.
+\end{itemize}
+
+% ---- Integer overflow (n-bit) ----  \usepackage{amsmath}
+\textbf{Integer overflow ($n$ bits).}.
+\textbf{Unsigned:} $v = x \bmod 2^n$, \quad range $[0,\ 2^n-1]$. \quad
+\textit{Use $2^n$ (e.g.\ 256), NOT $2^n-1$ (255).}
+
+\textbf{Signed (two's complement):} let $u = x \bmod 2^n$, then
+\[
+v = \begin{cases}
+u & \text{if } u < 2^{n-1} \\
+u - 2^n & \text{if } u \ge 2^{n-1} \ (\text{top bit set})
+\end{cases}
+\]
+Range $[-2^{n-1},\ 2^{n-1}-1]$.
+Same bits, but the top bit has weight $-2^{n-1}$. E.g.\ 8-bit: $127+1 \to -128$, $200 \to -56$, $-1 \leftrightarrow 255$.
+
+\section{Web security}
+\begin{itemize}[noitemsep,wide=0pt, leftmargin=\dimexpr\labelwidth + 2\labelsep\relax]
+  \item \textbf{Origin = scheme + host + port} (http 80, https 443);
+    \item \textbf{Site = scheme + registrable domain} (the slide's ``last part of the domain name'': public suffix + one label, e.g.\ \cs{example.com}, \cs{nus.edu.sg})
+      \item Origin is used by the \textbf{SOP}(may a script \textbf{read} it?). Site is used by \textbf{SameSite} (Is the cookie \textbf{sent}?).
+  \item SOP blocks \textbf{reading} cross-origin data, not \textbf{sending} requests $\Rightarrow$ CSRF still works.
+  \item Browser \textbf{auto-attaches} a domain's cookies to every request to it, even requests triggered by other sites.
+    \item NUS: \cs{canvas.nus.edu.sg} vs \cs{www.comp.nus.edu.sg} $\Rightarrow$ different origin, \textbf{same site} (\cs{nus.edu.sg}; \cs{edu.sg} is the public suffix).
+\end{itemize}
+
+{\scriptsize
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash\hsize=1.2\hsize}X|c|c|>{\raggedright\arraybackslash\hsize=0.8\hsize}X|}
+\hline
+\textbf{vs \cs{https://www.example.com}} & \textbf{Origin} & \textbf{Site} & \textbf{Why} \\ \hline
+\cs{app.example.com} & $\times$ & \checkmark & host differs; same \cs{example.com} \\ \hline
+\cs{example.com} & $\times$ & \checkmark & host string differs \\ \hline
+\cs{www.example.com:8443} & $\times$ & \checkmark & port differs; site ignores port \\ \hline
+\cs{www.example.com.evil.com} & $\times$ & $\times$ & its site is \cs{evil.com} \\ \hline
+\end{tabularx}}
+
+\subsection{Cookie flags}
+\begin{itemize}[noitemsep,wide=0pt, leftmargin=\dimexpr\labelwidth + 2\labelsep\relax]
+  \item \textbf{Secure}: only via HTTPS. \textbf{Sniff} if not set;
+  \item \textbf{HttpOnly}: JS can't read \cs{document.cookie} $\Rightarrow$ limits cookie theft via XSS (doesn't stop XSS)
+  \item \textbf{SameSite=Strict}: not sent on cross-site req $\Rightarrow$ $\times$ CSRF
+  \item \textbf{SameSite=Lax} (default): sent only on \textbf{top-level navigation} (clicking a link, GET). Not on cross-site POST forms, iframes, images or scripted requests $\Rightarrow$ stops the hidden auto-submitting POST form, but \textbf{not} a state-changing GET link $\Rightarrow$ never change state with GET.
+  \item \textbf{SameSite=None}: always sent, with Secure
+\end{itemize}
+\subsection{XSS}
+
+\begin{itemize}
+  \item \trap SOP does \textbf{not} stop XSS: the script arrives in the site's own response, runs \textbf{as that origin}, so it may read that site's cookies \textbf{in the victim's browser}. 
+  \item Filter removes \cs{<script>} / \cs{</script>} once $\Rightarrow$ duplicate: \cs{<scr<script>ipt></scr</script>ipt>}. 
+  \item Defence: output encoding (\cs{<} $\to$ \cs{\&lt;}), whitelist validation, CSP, HttpOnly.
+\end{itemize}
+\subsection{CSRF}
+\begin{minted}[breaklines, fontsize=\footnotesize]{html}
+<iframe name="invis" style="display:none"></iframe>
+<form action="http://targetsite.com/password.php" method="POST" target=invis>
+<input name="password" type="hidden" value="1234"></form> <script>document.forms[0].submit()</script>
+\end{minted}
+\begin{itemize}[noitemsep,wide=0pt, leftmargin=\dimexpr\labelwidth + 2\labelsep\relax]
+\item \textbf{SOP}: Prevents reading of cross-site response (Side-effect), does not prevent cross site req (blind)
+  \item Attack fails if victim is \textbf{not logged in} (no cookie).
+  \item Defence: CSRF token, SameSite cookies, re-auth for sensitive actions.
+\end{itemize}
+\subsection{SQL injection}
+\begin{itemize}[noitemsep,wide=0pt, leftmargin=\dimexpr\labelwidth + 2\labelsep\relax]
+  \item (1) Close quote \cs{'}, (2)SQL, (3)comment\cs{--} (4)semicolon \cs{;}
+  \item Return all rows from \verb|WHERE username = '" + UN + "';|: valid payloads \verb|' OR '1'='1'; --| and \verb|admin' OR '1'='1'; --|.
+  \item \verb|'' OR ...| breaks the syntax (extra quote). 
+  \item \textbf{Integrity} (stacked query): \verb|a'; UPDATE events SET date='2099-12-31';--| 
+  \item \trap Without the trailing \cs{--}, a dangling \cs{'} breaks the stacked query. 
+  \item Admin row: \verb|'; UPDATE usersessions SET sessionid='1234567890',| \verb|timestamp=281122 WHERE username='admin'; --|
+  \item Inside an existing UPDATE (integer field): address = \verb|NUS', salary=20000 WHERE username='Mallory'; --|
+  \item Defence: parameterised queries $\gg$ escaping $\gg$ blacklist. Same root as XSS / format strings: mixing code and data.
+\end{itemize}
+
+\begin{keybox}{Passwords: entropy, online/offline, salt}
+\scriptsize
+\gf{H=\log_2 N = L\log_2 A} \quad shortest length \gf{L=\lceil T/\log_2 A\rceil} (round \textbf{up}) \quad time $=N\cdot t_{\text{guess}}$\\
+$\log_2$: 10$\to$3.32, 26$\to$4.70, 36$\to$5.17, 62$\to$5.95, 64$\to$6, 94$\to$6.55, 256$\to$8, 1000$\to$9.97\\
+\how (1) count choices $N$ (2) bits (3) pick threshold from cover page: \textbf{online 49} (min 29), \textbf{offline 128} (4) answer asked unit.
+\begin{tight}
+\item 8 alnum = 47.6: online ok, offline \textbf{no}. 2 words/256 = 16 bits. 50 bits from 1000-word list: 5 (key) / 6 (strict).
+\item $p_1\Vert p_2$: bits add, $N$ multiplies; ``new time?'' $\Rightarrow$ \textbf{cannot predict} without $t_{\text{guess}}$ or $N$.
+\item Quantum (Grover): \textbf{offline} need $\times2$ bits ($X\to2X$); \textbf{online unchanged}.
+\item \textbf{Offline test}: can attacker check a guess \emph{without the server}? (stolen file, ciphertext, \textbf{recorded transcript}) $\Rightarrow$ offline. Public nonce/salt is recorded too $\Rightarrow$ still offline. Limit per challenge $\Rightarrow$ restart. Fix: $\ge$128-bit secret or \textbf{PAKE}.
+\end{tight}
+\setlength{\tabcolsep}{2pt}
+\begin{tabularx}{\linewidth}{|Y|c|}\hline
+Universal precomputed table (any user) & \gf{|P|\cdot 2^{s}} \\\hline
+Crack \textbf{one} stolen record (salt known) & $|P|$ \;(salt adds 0 entropy) \\\hline
+All $n$ users of stolen file & $n|P|$ (no batch) \\\hline
+Salt \textbf{unknown} to attacker & $\times 2^{s}$ (12-bit $\to\times$4096, not 12) \\\hline
+$n$-iteration KDF & cost/guess $\times n$, entropy same \\\hline
+\end{tabularx}\\
+One system-wide salt = bad. Shadow file stolen $\Rightarrow$ can't use \emph{precomputed} table.\\[1pt]
+\textbf{Hash vs encrypt pw file} ($X$ weak, $Y$ strong; $K$ = key file):\\
+\begin{tabularx}{\linewidth}{|Y|c|c|}\hline
+ & \textbf{P only} & \textbf{P + K} \\\hline
+M1 $s\Vert H(s\Vert p)$ & X cracked, Y safe & X cracked, \textbf{Y safe} \\\hline
+M2 $\text{Enc}_k(p)$ & \textbf{both safe} & \textbf{both decrypted} \\\hline
+M3 $\text{Enc}_k(s\Vert H(s\Vert p))$ / HMAC$_k$ & both safe & X cracked, Y safe \\\hline
+\end{tabularx}\\
+\trap storing $\text{Enc}(p)$ \emph{and} $H(s\Vert p)$ side by side = worst of both.
+\end{keybox}
+
+
+
+
+
+\end{multicols*}
+
+\end{document}
